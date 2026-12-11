@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moj Elektro CAST</title>
+<title>HIŠA VRABL – Poraba elektrike</title>
 
 <style>
 *{box-sizing:border-box}
@@ -27,13 +27,21 @@ header{
  display:flex;
  justify-content:space-between;
  align-items:center;
- margin-bottom:10px;
+ margin-bottom:8px;
 }
 
 .logo{
  color:#facc15;
  font-size:17px;
  font-weight:bold;
+ line-height:1.15;
+}
+
+.subtitle{
+ font-size:11px;
+ color:#aeb3ba;
+ font-weight:normal;
+ margin-top:2px;
 }
 
 #date{
@@ -215,7 +223,14 @@ button{
 <body>
 
 <div id="login">
- <h3 style="color:#facc15">⚡ MOJ ELEKTRO</h3>
+
+ <h3 style="color:#facc15;margin-bottom:3px;">
+  ⚡ HIŠA VRABL
+ </h3>
+
+ <div style="font-size:12px;color:#aeb3ba;margin-bottom:15px;">
+  Poraba elektrike
+ </div>
 
  <input
  id="password"
@@ -225,13 +240,20 @@ button{
  <button onclick="unlock()">ODKLENI</button>
 
  <p id="loginStatus" style="font-size:12px"></p>
+
 </div>
 
 <div id="widget" hidden>
 
  <header>
-  <div class="logo">⚡ MOJ ELEKTRO</div>
+
+  <div class="logo">
+   ⚡ HIŠA VRABL
+   <div class="subtitle">Poraba elektrike</div>
+  </div>
+
   <div id="date">—</div>
+
  </header>
 
  <div class="metrics">
