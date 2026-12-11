@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 # NASTAVITVE
 # ==========================================
 
-TOKEN = os.environ["MOJ_ELEKTRO_TOKEN"]
+TOKEN = os.environ["MOJ_ELEKTRO_TOKEN"].strip()
 PASSWORD = os.environ["CAST_PASSWORD"]
 
 USAGE_POINT = "4-8092325"
@@ -40,21 +40,25 @@ LIMITS = {
 }
 
 # 15-minutna prevzeta energija
+
 IMPORT_15 = (
     "32.0.2.4.1.2.12.0.0.0.0.0.0.0.0.3.72.0"
 )
 
 # 15-minutna moc odjema
+
 POWER_15 = (
     "32.0.2.4.1.2.37.0.0.0.0.0.0.0.0.3.38.0"
 )
 
 # Kumulativno stanje prevzete energije
+
 IMPORT_TOTAL = (
     "32.0.4.1.1.2.12.0.0.0.0.0.0.0.0.3.72.0"
 )
 
 # Kumulativno stanje oddane energije
+
 EXPORT_TOTAL = (
     "32.0.4.1.19.2.12.0.0.0.0.0.0.0.0.3.72.0"
 )
@@ -77,6 +81,7 @@ def get_readings(start, end, registers):
     ]
 
     for register in registers:
+
         params.append(
             ("option", "ReadingType=" + register)
         )
@@ -85,13 +90,26 @@ def get_readings(start, end, registers):
         API_URL,
         params=params,
         headers={
-            "Authorization": "Bearer " + TOKEN,
+            "X-API-TOKEN": TOKEN,
             "Accept": "application/json",
         },
         timeout=60,
     )
 
+    if response.status_code == 403:
+
+        raise RuntimeError(
+            "Moj Elektro HTTP 403: dostop zavrnjen."
+        )
+
+    if response.status_code == 401:
+
+        raise RuntimeError(
+            "Moj Elektro HTTP 401: neveljaven zeton."
+        )
+
     if response.status_code != 200:
+
         raise RuntimeError(
             f"Moj Elektro HTTP {response.status_code}"
         )
@@ -99,7 +117,10 @@ def get_readings(start, end, registers):
     data = response.json()
 
     if "errors" in data:
-        raise RuntimeError("Napaka Moj Elektro API.")
+
+        raise RuntimeError(
+            "Napaka Moj Elektro API."
+        )
 
     result = {
         register: {} for register in registers
@@ -117,6 +138,7 @@ def get_readings(start, end, registers):
         ):
 
             try:
+
                 stamp = datetime.fromisoformat(
                     reading["timestamp"].replace(
                         "Z", "+00:00"
@@ -226,7 +248,7 @@ def get_block(moment):
 
         return block
 
-    # Novi urnik od 1.1.2027
+    # Urnik od 1.1.2027
 
     night = hour < 6 or hour >= 22
 
@@ -322,6 +344,7 @@ def get_meter_state(day):
     exported = readings[EXPORT_TOTAL].get(stamp)
 
     if imported is None or exported is None:
+
         raise MissingData(
             "Manjka stanje stevca."
         )
@@ -335,6 +358,7 @@ def balance(start_state, end_state):
     exported = end_state[1] - start_state[1]
 
     if imported < 0 or exported < 0:
+
         raise MissingData(
             "Mozna menjava ali ponastavitev stevca."
         )
@@ -368,6 +392,7 @@ def calculate_day(day):
         or stamp not in power
         for stamp in intervals
     ):
+
         raise MissingData(
             "Dan se nima vseh 15-minutnih meritev."
         )
@@ -375,6 +400,7 @@ def calculate_day(day):
     limits = LIMITS.get(day.year)
 
     if limits is None:
+
         raise RuntimeError(
             "Dogovorjene moci za leto niso nastavljene."
         )
@@ -594,11 +620,25 @@ def read_existing():
 
 def main():
 
+    if not TOKEN:
+
+        raise RuntimeError(
+            "MOJ_ELEKTRO_TOKEN ni nastavljen."
+        )
+
+    if not PASSWORD:
+
+        raise RuntimeError(
+            "CAST_PASSWORD ni nastavljen."
+        )
+
     today = datetime.now(TZ).date()
 
     yesterday = today - timedelta(days=1)
 
     existing = read_existing()
+
+    print("Zacetek pridobivanja podatkov Moj Elektro.")
 
     # Preverimo vcerajsnji dan.
     # Ce meritve se niso objavljene,
@@ -624,11 +664,19 @@ def main():
 
                 return
 
+        print(
+            f"Preverjanje meritev za {day.isoformat()}."
+        )
+
         try:
 
             data = calculate_day(day)
 
         except MissingData:
+
+            print(
+                "Meritve za ta dan se niso popolne."
+            )
 
             continue
 
