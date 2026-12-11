@@ -5,65 +5,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moj Elektro CAST</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  background:#141619;
  color:#fff;
  font-family:Arial,sans-serif;
 }
+
 #widget{
  width:100%;
  max-width:600px;
  margin:auto;
  padding:10px;
 }
+
 header{
  display:flex;
  justify-content:space-between;
  align-items:center;
  margin-bottom:10px;
 }
+
 .logo{
  color:#facc15;
  font-size:17px;
  font-weight:bold;
 }
-#date{font-size:11px;color:#aaa}
+
+#date{
+ font-size:11px;
+ color:#aaa;
+}
+
 .metrics{
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:7px;
 }
+
 .metric{
  background:#22252a;
  border-radius:9px;
  padding:9px;
+ min-width:0;
 }
+
 .label{
  color:#aeb3ba;
  font-size:10px;
  font-weight:bold;
 }
+
 .value{
- font-size:clamp(17px,5vw,25px);
+ font-size:clamp(16px,5vw,25px);
  font-weight:bold;
  margin-top:5px;
  white-space:nowrap;
 }
-.unit{font-size:11px}
+
+.unit{
+ font-size:11px;
+}
+
 .section{
  color:#aaa;
  font-size:10px;
  margin:12px 0 4px;
 }
+
 .blocks{
  display:grid;
  grid-template-columns:repeat(5,1fr);
  gap:10px;
 }
-.block{text-align:center;min-width:0}
+
+.block{
+ text-align:center;
+ min-width:0;
+}
+
 .track{
  height:105px;
  position:relative;
@@ -71,18 +95,21 @@ header{
  border-radius:5px;
  margin-top:15px;
 }
+
 .bar{
  position:absolute;
  bottom:0;
  width:100%;
  border-radius:5px;
 }
+
 .limit{
  position:absolute;
  width:100%;
  border-top:2px dashed #facc15;
  z-index:2;
 }
+
 .limit span{
  position:absolute;
  bottom:3px;
@@ -92,6 +119,7 @@ header{
  font-size:9px;
  white-space:nowrap;
 }
+
 .power{
  position:absolute;
  bottom:4px;
@@ -100,16 +128,19 @@ header{
  font-weight:bold;
  z-index:3;
 }
+
 .blockname{
  margin-top:5px;
  font-size:12px;
  font-weight:bold;
 }
+
 .energy{
  margin-top:3px;
  color:#bbb;
  font-size:10px;
 }
+
 .legend{
  display:flex;
  justify-content:center;
@@ -119,6 +150,7 @@ header{
  color:#aaa;
  margin-top:9px;
 }
+
 .dot{
  display:inline-block;
  width:7px;
@@ -126,143 +158,239 @@ header{
  border-radius:50%;
  margin-right:3px;
 }
+
 #warning{
  color:#ff6464;
  text-align:center;
  font-size:11px;
  margin-top:7px;
 }
+
 #status{
  font-size:10px;
  color:#aaa;
  text-align:center;
  margin-top:6px;
 }
+
 #login{
  padding:20px;
  text-align:center;
 }
+
 input,button{
  padding:10px;
  border:0;
  border-radius:6px;
  font-size:14px;
 }
+
 input{
  background:#30343a;
  color:white;
  width:100%;
  margin-bottom:8px;
 }
+
 button{
  background:#facc15;
  color:#111;
  font-weight:bold;
  cursor:pointer;
 }
+
 #logout{
  background:transparent;
  color:#888;
  padding:2px;
  font-size:10px;
 }
+
+[hidden]{
+ display:none!important;
+}
 </style>
 </head>
+
 <body>
 
 <div id="login">
  <h3 style="color:#facc15">⚡ MOJ ELEKTRO</h3>
- <input id="password" type="password"
+
+ <input
+ id="password"
+ type="password"
  placeholder="Vnesi CAST geslo">
+
  <button onclick="unlock()">ODKLENI</button>
+
  <p id="loginStatus" style="font-size:12px"></p>
 </div>
 
 <div id="widget" hidden>
+
  <header>
   <div class="logo">⚡ MOJ ELEKTRO</div>
   <div id="date">—</div>
  </header>
 
  <div class="metrics">
+
   <div class="metric">
    <div class="label">DNEVNA PORABA</div>
    <div class="value" id="daily">—</div>
   </div>
+
   <div class="metric">
    <div class="label">MAX. ODJEM</div>
    <div class="value" id="peak">—</div>
   </div>
+
   <div class="metric">
    <div class="label">MESEČNI SALDO</div>
    <div class="value" id="month">—</div>
   </div>
+
   <div class="metric">
    <div class="label">LETNI SALDO</div>
    <div class="value" id="year">—</div>
   </div>
+
  </div>
 
  <div class="section">ČASOVNI BLOKI</div>
+
  <div class="blocks" id="blocks"></div>
 
  <div class="legend">
-  <span><i class="dot" style="background:#22c55e"></i>V mejah</span>
-  <span><i class="dot" style="background:#ef4444"></i>Preseženo</span>
-  <span><i class="dot" style="background:#555"></i>Neaktiven</span>
-  <span style="color:#facc15">┄ Dogovorjena moč</span>
+
+  <span>
+   <i class="dot" style="background:#22c55e"></i>
+   V mejah
+  </span>
+
+  <span>
+   <i class="dot" style="background:#ef4444"></i>
+   Preseženo
+  </span>
+
+  <span>
+   <i class="dot" style="background:#555"></i>
+   Neaktiven
+  </span>
+
+  <span style="color:#facc15">
+   ┄ Dogovorjena moč
+  </span>
+
  </div>
 
  <div id="warning" hidden></div>
+
  <div id="status"></div>
+
  <div style="text-align:right">
-  <button id="logout" onclick="lock()">Zakleni</button>
+  <button id="logout" onclick="lock()">
+   Zakleni
+  </button>
  </div>
+
 </div>
 
 <script>
+
 const $ = id => document.getElementById(id);
+
 let activePassword = "";
+let refreshing = false;
+
+const REFRESH_INTERVAL = 30 * 60 * 1000;
+
+const validNumber = v =>
+ v !== null &&
+ v !== undefined &&
+ v !== "" &&
+ Number.isFinite(Number(v));
 
 const number = (v, digits=2) =>
  Number(v).toLocaleString("sl-SI",{
- minimumFractionDigits:digits,
- maximumFractionDigits:digits
+  minimumFractionDigits:digits,
+  maximumFractionDigits:digits
  });
 
 function metric(id,value,unit,saldo=false){
+
  const el=$(id);
- if(value===null || value===undefined ||
- !Number.isFinite(Number(value))){
+
+ if(!validNumber(value)){
   el.textContent="—";
   el.style.color="#aaa";
   return;
  }
+
  const v=Number(value);
- el.textContent=(saldo && v>0?"+":"")+
- number(v)+" "+unit;
+
+ el.replaceChildren();
+
+ const main=document.createTextNode(
+  (saldo && v>0?"+":"")+number(v)+" "
+ );
+
+ const unitElement=document.createElement("span");
+ unitElement.className="unit";
+ unitElement.textContent=unit;
+
+ el.append(main,unitElement);
+
  el.style.color=saldo?
- (v<0?"#ef4444":v>0?"#22c55e":"#fff"):"#fff";
+  (v<0?"#ef4444":v>0?"#22c55e":"#fff"):
+  "#fff";
 }
 
 function render(d){
- $("date").textContent=d.date.split("-").reverse().join(".");
+
+ if(!d.date || !Array.isArray(d.blocks) ||
+ d.blocks.length!==5){
+  throw new Error("Neveljavni podatki.");
+ }
+
+ $("date").textContent=
+  d.date.split("-").reverse().join(".");
+
  metric("daily",d.daily_kwh,"kWh");
  metric("peak",d.peak_kw,"kW");
  metric("month",d.month_balance,"kWh",true);
  metric("year",d.year_balance,"kWh",true);
 
- const scale=Math.max(20,...d.blocks.map(b=>
- Math.max(b.limit_kw||0,b.peak_kw||0)))*1.12;
+ const scale=Math.max(
+  20,
+  ...d.blocks.map(b=>
+   Math.max(
+    Number(b.limit_kw)||0,
+    Number(b.peak_kw)||0
+   )
+  )
+ )*1.12;
 
  $("blocks").replaceChildren();
+
  const exceeded=[];
 
  d.blocks.forEach((b,i)=>{
-  const active=b.active===true &&
-   b.peak_kw!==null && b.peak_kw!==undefined;
-  const over=active && b.peak_kw>b.limit_kw;
-  const color=!active?"#555":
+
+  const active=
+   b.active===true &&
+   validNumber(b.peak_kw);
+
+  const hasLimit=validNumber(b.limit_kw);
+
+  const over=
+   active &&
+   hasLimit &&
+   Number(b.peak_kw)>Number(b.limit_kw);
+
+  const color=!active || !hasLimit?
+   "#555":
    over?"#ef4444":"#22c55e";
 
   if(over) exceeded.push("B"+(i+1));
@@ -276,20 +404,33 @@ function render(d){
   const bar=document.createElement("div");
   bar.className="bar";
   bar.style.background=color;
+
   bar.style.height=active?
-   Math.min(100,b.peak_kw/scale*100)+"%":"0%";
+   Math.min(
+    100,
+    Math.max(0,Number(b.peak_kw))/scale*100
+   )+"%":
+   "0%";
 
   const limit=document.createElement("div");
   limit.className="limit";
-  limit.style.bottom=b.limit_kw/scale*100+"%";
+  limit.hidden=!hasLimit;
+
+  limit.style.bottom=
+   (Number(b.limit_kw)||0)/scale*100+"%";
 
   const limitText=document.createElement("span");
-  limitText.textContent=number(b.limit_kw,1)+" kW";
+
+  limitText.textContent=hasLimit?
+   number(b.limit_kw,1)+" kW":"—";
+
   limit.appendChild(limitText);
 
   const power=document.createElement("div");
   power.className="power";
-  power.textContent=active?number(b.peak_kw,2):"—";
+
+  power.textContent=active?
+   number(b.peak_kw,2):"—";
 
   track.append(bar,limit,power);
 
@@ -299,83 +440,159 @@ function render(d){
 
   const energy=document.createElement("div");
   energy.className="energy";
-  energy.textContent=active?
-   number(b.energy_kwh,2)+" kWh":"— kWh";
+
+  energy.textContent=
+   active && validNumber(b.energy_kwh)?
+   number(b.energy_kwh,2)+" kWh":
+   "— kWh";
 
   el.append(track,name,energy);
+
   $("blocks").appendChild(el);
+
  });
 
  $("warning").hidden=exceeded.length===0;
+
  $("warning").textContent=exceeded.length?
-  "⚠ Presežena moč: "+exceeded.join(", "):"";
+  "⚠ Presežena moč: "+exceeded.join(", "):
+  "";
 
  $("status").textContent="Vir: Moj Elektro";
+
 }
 
 function decode64(s){
- return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ return Uint8Array.from(
+  atob(s),
+  c=>c.charCodeAt(0)
+ );
 }
 
 async function decrypt(payload,password){
+
  const material=await crypto.subtle.importKey(
-  "raw",new TextEncoder().encode(password),
-  "PBKDF2",false,["deriveKey"]
+  "raw",
+  new TextEncoder().encode(password),
+  "PBKDF2",
+  false,
+  ["deriveKey"]
  );
 
  const key=await crypto.subtle.deriveKey({
+
   name:"PBKDF2",
   salt:decode64(payload.salt),
   iterations:600000,
   hash:"SHA-256"
+
  },material,{
-  name:"AES-GCM",length:256
+
+  name:"AES-GCM",
+  length:256
+
  },false,["decrypt"]);
 
  const plain=await crypto.subtle.decrypt({
+
   name:"AES-GCM",
   iv:decode64(payload.iv)
+
  },key,decode64(payload.ciphertext));
 
- return JSON.parse(new TextDecoder().decode(plain));
+ return JSON.parse(
+  new TextDecoder().decode(plain)
+ );
+
 }
 
 async function refresh(){
- if(!activePassword)return;
- const response=await fetch(
-  "./data.enc.json?t="+Date.now(),
-  {cache:"no-store"}
- );
- if(!response.ok)throw new Error("Podatki niso dosegljivi.");
- const payload=await response.json();
- const data=await decrypt(payload,activePassword);
- render(data);
+
+ if(!activePassword || refreshing)return;
+
+ refreshing=true;
+
+ const password=activePassword;
+
+ try{
+
+  const response=await fetch(
+   "./data.enc.json?t="+Date.now(),
+   {cache:"no-store"}
+  );
+
+  if(!response.ok){
+   throw new Error("Podatki niso dosegljivi.");
+  }
+
+  const payload=await response.json();
+
+  const data=await decrypt(
+   payload,
+   password
+  );
+
+  if(activePassword===password){
+   render(data);
+  }
+
+ }finally{
+  refreshing=false;
+ }
+
 }
 
 async function unlock(saved){
+
+ if(refreshing)return;
+
  activePassword=saved||$("password").value;
+
+ if(!activePassword){
+  $("loginStatus").textContent="Vnesi geslo.";
+  return;
+ }
+
  $("loginStatus").textContent="Odklepanje ...";
+
  try{
+
   await refresh();
+
   try{
-   localStorage.setItem("castPassword",activePassword);
+   localStorage.setItem(
+    "castPassword",
+    activePassword
+   );
   }catch(e){}
+
   $("password").value="";
   $("login").hidden=true;
   $("widget").hidden=false;
+
  }catch(e){
+
   activePassword="";
+
   $("loginStatus").textContent=
    "Napačno geslo ali podatki še niso objavljeni.";
+
  }
+
 }
 
 function lock(){
+
  activePassword="";
- try{localStorage.removeItem("castPassword")}catch(e){}
+
+ try{
+  localStorage.removeItem("castPassword");
+ }catch(e){}
+
  $("widget").hidden=true;
  $("login").hidden=false;
  $("loginStatus").textContent="";
+
 }
 
 $("password").addEventListener("keydown",e=>{
@@ -383,16 +600,31 @@ $("password").addEventListener("keydown",e=>{
 });
 
 try{
+
  const saved=localStorage.getItem("castPassword");
+
  if(saved)unlock(saved);
+
 }catch(e){}
 
+// Samodejno osveževanje vsakih 30 minut
+
 setInterval(()=>{
- if(activePassword)refresh().catch(()=>{
-  $("status").textContent=
-   "Osvežitev ni uspela – prikaz zadnjih podatkov.";
- });
-},300000);
+
+ if(activePassword){
+
+  refresh().catch(()=>{
+
+   $("status").textContent=
+    "Osvežitev ni uspela – prikaz zadnjih podatkov.";
+
+  });
+
+ }
+
+},REFRESH_INTERVAL);
+
 </script>
+
 </body>
 </html>
