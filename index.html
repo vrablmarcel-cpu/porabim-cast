@@ -4,273 +4,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HIŠA VRABL – Poraba elektrike</title>
+<title>HIŠA VRABL – Poraba elektrike V22</title>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#141619;
- color:#fff;
- font-family:Arial,sans-serif;
-}
-
-#widget{
- width:100%;
- max-width:600px;
- margin:auto;
- padding:10px;
-}
-
-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:8px;
-}
-
-.logo{
- color:#facc15;
- font-size:17px;
- font-weight:bold;
- line-height:1.15;
-}
-
-.subtitle{
- font-size:11px;
- color:#aeb3ba;
- font-weight:normal;
- margin-top:2px;
-}
-
-#date{
- font-size:11px;
- color:#aaa;
-}
-
-.metrics{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:7px;
-}
-
-.metric{
- background:#22252a;
- border-radius:9px;
- padding:9px;
- min-width:0;
-}
-
-.label{
- color:#aeb3ba;
- font-size:10px;
- font-weight:bold;
-}
-
-.value{
- font-size:clamp(16px,5vw,25px);
- font-weight:bold;
- margin-top:5px;
- white-space:nowrap;
-}
-
-.unit{
- font-size:11px;
-}
-
-.section{
- color:#aaa;
- font-size:10px;
- margin:4px 0 2px;
-}
-
-.blocks{
- display:grid;
- grid-template-columns:repeat(5,1fr);
- gap:10px;
-}
-
-.block{
- text-align:center;
- min-width:0;
-}
-
-.track{
- height:105px;
- position:relative;
- background:#30343a;
- border-radius:5px;
- margin-top:5px;
-}
-
-.bar{
- position:absolute;
- bottom:0;
- width:100%;
- border-radius:5px;
-}
-
-.limit{
- position:absolute;
- width:100%;
- border-top:2px dashed #facc15;
- z-index:2;
-}
-
-.limit span{
- position:absolute;
- bottom:3px;
- left:50%;
- transform:translateX(-50%);
- color:#facc15;
- font-size:9px;
- white-space:nowrap;
-}
-
-.power{
- position:absolute;
- bottom:4px;
- width:100%;
- font-size:11px;
- font-weight:bold;
- z-index:3;
-}
-
-.blockname{
- margin-top:5px;
- font-size:12px;
- font-weight:bold;
-}
-
-.energy{
- margin-top:3px;
- color:#bbb;
- font-size:10px;
-}
-
-.legend{
- display:flex;
- justify-content:center;
- flex-wrap:wrap;
- gap:10px;
- font-size:9px;
- color:#aaa;
- margin-top:9px;
-}
-
-.dot{
- display:inline-block;
- width:7px;
- height:7px;
- border-radius:50%;
- margin-right:3px;
-}
-
-#warning{
- color:#ff6464;
- text-align:center;
- font-size:11px;
- margin-top:7px;
-}
-
-#status{
- font-size:10px;
- color:#aaa;
- text-align:center;
- margin-top:6px;
-}
-
-#login{
- padding:20px;
- text-align:center;
-}
-
-input,button{
- padding:10px;
- border:0;
- border-radius:6px;
- font-size:14px;
-}
-
-input{
- background:#30343a;
- color:white;
- width:100%;
- margin-bottom:8px;
-}
-
-button{
- background:#facc15;
- color:#111;
- font-weight:bold;
- cursor:pointer;
-}
-
-#logout{
- background:transparent;
- color:#888;
- padding:2px;
- font-size:10px;
-}
-
-[hidden]{
- display:none!important;
-}
-
-.logo{font-size:clamp(17px,4vw,25px)}
-.subtitle,#date{font-size:clamp(11px,2.6vw,16px)}
-.metrics{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
-.metric{height:clamp(76px,17vw,112px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:5px;text-align:center}
-.label{font-size:clamp(10px,2.6vw,16px)}
-.value{font-size:clamp(16px,5vw,29px);max-width:100%;font-weight:750;line-height:1.2}
-.unit{font-size:.8em}
-#year{letter-spacing:-.4px}
-.section{font-size:13px;font-weight:bold;margin:8px 0 4px}
-.blocks{gap:7px}
-.power{position:absolute;bottom:4px;left:0;font-size:clamp(11px,3vw,19px);line-height:1.2;color:#fff;text-shadow:0 1px 3px #000}
-.limit span{font-size:clamp(9px,2.4vw,14px);font-weight:bold;text-shadow:0 1px 3px #000}
-.track{height:clamp(65px,24vw,145px)}
-.blockname{font-size:clamp(10px,2.7vw,16px)}
-.limitlabel{display:block;color:#facc15;font-size:clamp(10px,2.7vw,15px);white-space:nowrap}
-.energy{font-size:clamp(9px,2.2vw,12px)}
-
-html,body{margin:0;padding:0;width:100%;height:100%;background:#141619;color-scheme:dark}
-#widget{max-width:none;margin:0;padding:4px; height:100vh; height:100dvh;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-header{margin:0;flex-shrink:0}
-.metrics{gap:4px;flex:0 1 43%;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
-.metric{height:auto;min-height:0;padding:3px}
-.value{margin-top:2px}
-.section{margin:0;flex-shrink:0}
-.blocks{flex:1;min-height:0;gap:6px;grid-template-rows:minmax(0,1fr)}
-.block{display:flex;flex-direction:column;min-height:0}
-.track{height:auto;flex:1;min-height:0;margin-top:0}
-.blockname{margin-top:3px;flex-shrink:0}
-#status:empty{display:none}
-#status{margin:0;flex-shrink:0}
-/* CAST: rezervni prostor za spodnji rob gostiteljskega okvirja. */
-#widget{height:calc(100vh - 18px);height:calc(100dvh - 18px);padding:3px 4px 5px;gap:3px}
-.metrics{flex:0 1 40%}
-.blocks{min-height:0;overflow:hidden}
-.blockname{line-height:1.15;margin-top:2px}
-@media(max-height:300px){
- #widget{gap:2px}
- .logo{font-size:17px}.subtitle,#date{font-size:11px}
- .label{font-size:10px}.section{font-size:11px}
- .metric{padding:1px}.value{margin-top:0}
- .metrics{flex-basis:42%}
- .blockname{font-size:12px}
-}
-/* V12: nizji okvircki, vec prostora za casovne bloke. */
-.metrics{flex:0 0 auto;grid-template-rows:repeat(2,auto);gap:3px}
-.metric{height:auto;min-height:0;padding:2px 3px;gap:0}
-.label{line-height:1.05}
-.value{margin-top:1px;line-height:1.05}
-@media(max-height:300px){.metrics{flex:0 0 auto}.metric{padding:1px 3px}.value{margin-top:0}}
-/* V15: dejansko povecanje visine obeh vrstic za 12 px. */
-.metrics{flex:0 0 auto;grid-template-rows:repeat(2,auto)}
-.metric{height:auto;min-height:0;padding-block:calc(clamp(4px,1.8vh,10px) + 6px)}
-@media(max-height:300px){.metric{padding-block:10px}}
+html,body{overflow:hidden;margin:0;width:100%;height:100%;background:#141619;color:#fff;font-family:Arial,sans-serif;color-scheme:dark}
+[hidden]{display:none!important}
+#widget{width:100%;height:100vh;padding:4px;display:grid;grid-template-rows:auto 50vh auto minmax(0,1fr) auto;gap:3px;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;min-width:0}
+.logo{color:#facc15;font-weight:bold;font-size:clamp(17px,4vw,25px);line-height:1.05}
+.subtitle,#date{color:#aeb3ba;font-size:clamp(10px,2.6vw,16px);font-weight:normal}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;min-height:0;height:50vh}
+.metric{background:#22252a;border-radius:9px;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2px 3px}
+.label{color:#aeb3ba;font-weight:bold;font-size:clamp(10px,2.6vw,16px);line-height:1.05}
+.value{font-size:clamp(16px,5vw,29px);font-weight:750;line-height:1.1;white-space:nowrap;margin-top:2px}
+.unit{font-size:.8em} #year{letter-spacing:-.4px}
+.section{font-size:11px;color:#aaa;font-weight:bold}
+.blocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;min-height:0}
+.block{display:flex;flex-direction:column;min-height:0;text-align:center}
+.track{position:relative;flex:1;min-height:0;background:#30343a;border-radius:5px}
+.bar{position:absolute;bottom:0;width:100%;border-radius:5px}
+.limit{position:absolute;width:100%;border-top:2px dashed #facc15;z-index:2}
+.limit span{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:#facc15;font-size:clamp(9px,2.4vw,14px);font-weight:bold;white-space:nowrap;text-shadow:0 1px 3px #000}
+.power{position:absolute;bottom:4px;left:0;width:100%;font-size:clamp(11px,3vw,19px);font-weight:bold;z-index:3;text-shadow:0 1px 3px #000}
+.blockname{margin-top:2px;font-size:clamp(10px,2.7vw,16px);font-weight:bold;line-height:1.15}
+#status{font-size:10px;color:#aaa;text-align:center} #status:empty{display:none}
+#login{padding:20px;text-align:center} input,button{padding:10px;border:0;border-radius:6px;font-size:14px} input{background:#30343a;color:white;width:100%;margin-bottom:8px} button{background:#facc15;color:#111;font-weight:bold;cursor:pointer}
 </style>
 </head>
 
@@ -415,21 +174,18 @@ function render(d){
  }
 
  $("date").textContent=
-  d.date.split("-").reverse().join(".");
+  d.date.split("-").reverse().join(".")+" · V22";
 
  metric("daily",d.daily_kwh,"kWh");
  metric("peak",d.peak_kw,"kW");
  metric("month",d.month_balance,"kWh",true);
  const year=$("year");
- year.replaceChildren();
+ const v=Number(d.year_balance);
  if(validNumber(d.year_balance)){
-  const v=Number(d.year_balance), sign=v>0?"+":"";
-  const amount=document.createElement("span");
-  amount.textContent=sign+number(v*0.158,2)+" €";
-  amount.style.color=v>0?"#22c55e":v<0?"#ef4444":"#fff";
-  year.append(document.createTextNode(sign+number(v,0)+" kWh "),amount);
- }else{year.textContent="—";}
- year.style.color="#fff";
+  const sign=v>0?"+":"";
+  year.replaceChildren(document.createTextNode(sign+number(v,0)+" kWh "+sign+number(v*0.158,2)+" €"));
+  year.style.setProperty("color",v<0?"#ef4444":v>0?"#22c55e":"#ffffff","important");
+ }else{year.textContent="—";year.style.setProperty("color","#aaa","important");}
  fitMetrics();
 
  $("blocks").replaceChildren();
