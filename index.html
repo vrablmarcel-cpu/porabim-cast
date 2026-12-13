@@ -234,6 +234,20 @@ button{
 .blockname{font-size:clamp(10px,2.7vw,16px)}
 .limitlabel{display:block;color:#facc15;font-size:clamp(10px,2.7vw,15px);white-space:nowrap}
 .energy{font-size:clamp(9px,2.2vw,12px)}
+
+html,body{margin:0;padding:0;width:100%;height:100%;background:#141619;color-scheme:dark}
+#widget{max-width:none;margin:0;padding:4px; height:100vh; height:100dvh;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+header{margin:0;flex-shrink:0}
+.metrics{gap:4px;flex:0 1 43%;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+.metric{height:auto;min-height:0;padding:3px}
+.value{margin-top:2px}
+.section{margin:0;flex-shrink:0}
+.blocks{flex:1;min-height:0;gap:6px;grid-template-rows:minmax(0,1fr)}
+.block{display:flex;flex-direction:column;min-height:0}
+.track{height:auto;flex:1;min-height:0;margin-top:0}
+.blockname{margin-top:3px;flex-shrink:0}
+#status:empty{display:none}
+#status{margin:0;flex-shrink:0}
 </style>
 </head>
 
@@ -303,11 +317,7 @@ button{
 
  <div id="status"></div>
 
- <div style="text-align:right">
-  <button id="logout" onclick="lock()">
-   Zakleni
-  </button>
- </div>
+
 
 </div>
 
