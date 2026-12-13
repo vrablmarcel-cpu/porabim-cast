@@ -217,6 +217,22 @@ button{
 [hidden]{
  display:none!important;
 }
+
+.logo{font-size:clamp(17px,4vw,25px)}
+.subtitle,#date{font-size:clamp(11px,2.6vw,16px)}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+.metric{height:clamp(76px,17vw,112px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:5px;text-align:center}
+.label{font-size:clamp(10px,2.6vw,16px)}
+.value{font-size:clamp(16px,5vw,29px);max-width:100%;font-weight:750;line-height:1.2}
+.unit{font-size:.8em}
+#year{letter-spacing:-.4px}
+.section{font-size:13px;font-weight:bold;margin:8px 0 4px}
+.blocks{gap:7px}
+.power{position:static;font-size:clamp(14px,4vw,24px);line-height:1.2}
+.track{height:clamp(65px,24vw,145px)}
+.blockname{font-size:clamp(10px,2.7vw,16px)}
+.limitlabel{display:block;color:#facc15;font-size:clamp(10px,2.7vw,15px);white-space:nowrap}
+.energy{font-size:clamp(9px,2.2vw,12px)}
 </style>
 </head>
 
@@ -284,31 +300,6 @@ button{
 
  <div class="blocks" id="blocks"></div>
 
- <div class="legend">
-
-  <span>
-   <i class="dot" style="background:#22c55e"></i>
-   V mejah
-  </span>
-
-  <span>
-   <i class="dot" style="background:#ef4444"></i>
-   Preseženo
-  </span>
-
-  <span>
-   <i class="dot" style="background:#555"></i>
-   Neaktiven
-  </span>
-
-  <span style="color:#facc15">
-   ┄ Dogovorjena moč
-  </span>
-
- </div>
-
- <div id="warning" hidden></div>
-
  <div id="status"></div>
 
  <div style="text-align:right">
@@ -369,6 +360,19 @@ function metric(id,value,unit,saldo=false){
   "#fff";
 }
 
+function fitMetrics(){
+ const values=[...document.querySelectorAll('.value')];
+ if(!values.length || !values[0].parentElement.clientWidth)return;
+ values.forEach(el=>el.style.fontSize='');
+ let size=parseFloat(getComputedStyle(values[0]).fontSize);
+ values.forEach(el=>{el.style.width='max-content';el.style.maxWidth='none';});
+ for(const el of values){
+  const available=el.parentElement.clientWidth-10;
+  if(el.scrollWidth>available)size=Math.min(size,parseFloat(getComputedStyle(el).fontSize)*available/el.scrollWidth);
+ }
+ values.forEach(el=>el.style.fontSize=Math.max(8,Math.floor(size))+'px');
+}
+window.addEventListener('resize',fitMetrics);
 function render(d){
 
  if(!d.date || !Array.isArray(d.blocks) ||
@@ -382,21 +386,21 @@ function render(d){
  metric("daily",d.daily_kwh,"kWh");
  metric("peak",d.peak_kw,"kW");
  metric("month",d.month_balance,"kWh",true);
- metric("year",d.year_balance,"kWh",true);
-
- const scale=Math.max(
-  20,
-  ...d.blocks.map(b=>
-   Math.max(
-    Number(b.limit_kw)||0,
-    Number(b.peak_kw)||0
-   )
-  )
- )*1.12;
+ const year=$("year");
+ year.replaceChildren();
+ if(validNumber(d.year_balance)){
+  const v=Number(d.year_balance), sign=v>0?"+":"";
+  const amount=document.createElement("span");
+  amount.textContent=sign+number(v*0.158,2)+" €";
+  amount.style.color=v>0?"#22c55e":v<0?"#ef4444":"#fff";
+  year.append(document.createTextNode(sign+number(v,0)+" kWh "),amount);
+ }else{year.textContent="—";}
+ year.style.color="#fff";
+ fitMetrics();
 
  $("blocks").replaceChildren();
 
- const exceeded=[];
+
 
  d.blocks.forEach((b,i)=>{
 
@@ -415,8 +419,9 @@ function render(d){
    "#555":
    over?"#ef4444":"#22c55e";
 
-  if(over) exceeded.push("B"+(i+1));
 
+
+  const scale=Math.max(1, (Number(b.limit_kw)||0)*1.35, (Number(b.peak_kw)||0)*1.08);
   const el=document.createElement("div");
   el.className="block";
 
@@ -446,7 +451,7 @@ function render(d){
   limitText.textContent=hasLimit?
    number(b.limit_kw,1)+" kW":"—";
 
-  limit.appendChild(limitText);
+  limitText.className="limitlabel";
 
   const power=document.createElement("div");
   power.className="power";
@@ -454,11 +459,12 @@ function render(d){
   power.textContent=active?
    number(b.peak_kw,2):"—";
 
-  track.append(bar,limit,power);
+  power.style.color=over?"#ef4444":"#fff";
+  track.append(bar,limit);
 
   const name=document.createElement("div");
   name.className="blockname";
-  name.textContent="B"+(i+1);
+  name.textContent="BLOK "+(i+1);
 
   const energy=document.createElement("div");
   energy.className="energy";
@@ -468,17 +474,11 @@ function render(d){
    number(b.energy_kwh,2)+" kWh":
    "— kWh";
 
-  el.append(track,name,energy);
+  el.append(power,track,name,limitText,energy);
 
   $("blocks").appendChild(el);
 
  });
-
- $("warning").hidden=exceeded.length===0;
-
- $("warning").textContent=exceeded.length?
-  "⚠ Presežena moč: "+exceeded.join(", "):
-  "";
 
  $("status").textContent="";
 
@@ -591,6 +591,7 @@ async function unlock(saved){
   $("password").value="";
   $("login").hidden=true;
   $("widget").hidden=false;
+  fitMetrics();
 
  }catch(e){
 
