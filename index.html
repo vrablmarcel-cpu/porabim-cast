@@ -248,6 +248,25 @@ header{margin:0;flex-shrink:0}
 .blockname{margin-top:3px;flex-shrink:0}
 #status:empty{display:none}
 #status{margin:0;flex-shrink:0}
+/* CAST: rezervni prostor za spodnji rob gostiteljskega okvirja. */
+#widget{height:calc(100vh - 18px);height:calc(100dvh - 18px);padding:3px 4px 5px;gap:3px}
+.metrics{flex:0 1 40%}
+.blocks{min-height:0;overflow:hidden}
+.blockname{line-height:1.15;margin-top:2px}
+@media(max-height:300px){
+ #widget{gap:2px}
+ .logo{font-size:17px}.subtitle,#date{font-size:11px}
+ .label{font-size:10px}.section{font-size:11px}
+ .metric{padding:1px}.value{margin-top:0}
+ .metrics{flex-basis:42%}
+ .blockname{font-size:12px}
+}
+/* V12: nizji okvircki, vec prostora za casovne bloke. */
+.metrics{flex:0 0 auto;grid-template-rows:repeat(2,auto);gap:3px}
+.metric{height:auto;min-height:0;padding:2px 3px;gap:0}
+.label{line-height:1.05}
+.value{margin-top:1px;line-height:1.05}
+@media(max-height:300px){.metrics{flex:0 0 auto}.metric{padding:1px 3px}.value{margin-top:0}}
 </style>
 </head>
 
@@ -279,7 +298,7 @@ header{margin:0;flex-shrink:0}
  <header>
 
   <div class="logo">
-   ⚡ HIŠA VRABL
+   <span style="color:#facc15">⚡ HIŠA VRABL</span>
    <div class="subtitle">Poraba elektrike</div>
   </div>
 
