@@ -385,17 +385,9 @@ def calculate_day(day):
 
     intervals = expected_intervals(day)
 
-    # Ne prikazujemo nepopolnih dni.
-
-    if any(
-        stamp not in energy
-        or stamp not in power
-        for stamp in intervals
-    ):
-
-        raise MissingData(
-            "Dan se nima vseh 15-minutnih meritev."
-        )
+    intervals = [stamp for stamp in intervals if stamp in energy or stamp in power]
+    if not intervals:
+        raise MissingData("Ni dnevnih meritev.")
 
     limits = LIMITS.get(day.year)
 
@@ -416,13 +408,13 @@ def calculate_day(day):
             "energy_kwh": None,
         })
 
-    daily_energy = 0.0
-    peak_power = 0.0
+    daily_energy = None
+    peak_power = None
 
     for stamp in intervals:
 
-        e = energy[stamp]
-        p = power[stamp]
+        e = energy.get(stamp)
+        p = power.get(stamp)
 
         # API podaja konec 15-minutnega intervala.
         # Blok dolocimo po zacetku intervala.
@@ -439,37 +431,28 @@ def calculate_day(day):
 
         block["active"] = True
 
-        block["energy_kwh"] = (
-            (block["energy_kwh"] or 0) + e
-        )
-
-        block["peak_kw"] = max(
-            block["peak_kw"] or 0,
-            p,
-        )
-
-        daily_energy += e
-
-        peak_power = max(
-            peak_power,
-            p,
-        )
+        if e is not None:
+            block["energy_kwh"] = (block["energy_kwh"] or 0) + e
+            daily_energy = (daily_energy or 0) + e
+        if p is not None:
+            block["peak_kw"] = max(block["peak_kw"] or 0, p)
+            peak_power = max(peak_power or 0, p)
 
     for block in blocks:
+        for key in ("energy_kwh", "peak_kw"):
+            if block[key] is not None:
+                block[key] = round(block[key], 3)
 
-        if block["active"]:
-
-            block["energy_kwh"] = round(
-                block["energy_kwh"], 3
-            )
-
-            block["peak_kw"] = round(
-                block["peak_kw"], 3
-            )
-
-    # Stanje ob koncu prikazanega dne
-
-    end_state = get_meter_state(next_day)
+    # Zadnje skupno stanje obeh kumulativnih registrov.
+    totals = get_readings(day - timedelta(days=1), next_day,
+                          [IMPORT_TOTAL, EXPORT_TOTAL])
+    imported, exported = totals[IMPORT_TOTAL], totals[EXPORT_TOTAL]
+    common = [t for t in imported.keys() & exported.keys()
+              if midnight(day) <= t <= max(intervals)]
+    end_state = None
+    if common:
+        stamp = max(common)
+        end_state = (imported[stamp], exported[stamp])
 
     # Zacetek meseca
 
@@ -479,36 +462,23 @@ def calculate_day(day):
         1,
     )
 
-    month_state = get_meter_state(
-        month_start
-    )
+    year_start = date(day.year, 1, 1)
 
-    # Zacetek koledarskega leta
+    def available_balance(start):
+        if end_state is None:
+            return None
+        try:
+            return balance(get_meter_state(start), end_state)
+        except MissingData:
+            return None
 
-    year_start = date(
-        day.year,
-        1,
-        1,
-    )
-
-    year_state = get_meter_state(
-        year_start
-    )
-
-    month_balance = balance(
-        month_state,
-        end_state,
-    )
-
-    year_balance = balance(
-        year_state,
-        end_state,
-    )
+    month_balance = available_balance(month_start)
+    year_balance = available_balance(year_start)
 
     return {
         "date": day.isoformat(),
-        "daily_kwh": round(daily_energy, 3),
-        "peak_kw": round(peak_power, 3),
+        "daily_kwh": round(daily_energy, 3) if daily_energy is not None else None,
+        "peak_kw": round(peak_power, 3) if peak_power is not None else None,
         "month_balance": month_balance,
         "year_balance": year_balance,
         "blocks": blocks,
@@ -675,7 +645,7 @@ def main():
         except MissingData:
 
             print(
-                "Meritve za ta dan se niso popolne."
+                "Meritve za ta dan niso na voljo."
             )
 
             continue
@@ -708,13 +678,13 @@ def main():
     if existing:
 
         print(
-            "Nove popolne meritve se niso na voljo."
+            "Nove meritve se niso na voljo."
         )
 
         return
 
     raise RuntimeError(
-        "Ni popolnih podatkov za zadnjih sedem dni."
+        "Ni podatkov za zadnjih sedem dni."
     )
 
 
