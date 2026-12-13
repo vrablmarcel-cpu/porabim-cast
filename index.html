@@ -4,32 +4,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HIŠA VRABL – Poraba elektrike V22</title>
+<title>HIŠA VRABL – Poraba elektrike V23</title>
 
 <style>
 *{box-sizing:border-box}
-html,body{overflow:hidden;margin:0;width:100%;height:100%;background:#141619;color:#fff;font-family:Arial,sans-serif;color-scheme:dark}
+html,body{overflow:hidden;margin:0;width:100%;height:100%;background:#ffffff;color:#111111;font-family:Arial,sans-serif;color-scheme:light}
 [hidden]{display:none!important}
 #widget{width:100%;height:100vh;padding:4px;display:grid;grid-template-rows:auto 50vh auto minmax(0,1fr) auto;gap:3px;overflow:hidden}
 header{display:flex;justify-content:space-between;align-items:center;min-width:0}
-.logo{color:#facc15;font-weight:bold;font-size:clamp(17px,4vw,25px);line-height:1.05}
-.subtitle,#date{color:#aeb3ba;font-size:clamp(10px,2.6vw,16px);font-weight:normal}
+.logo{color:#b88a00;font-weight:bold;font-size:clamp(17px,4vw,25px);line-height:1.05}
+.subtitle,#date{color:#555555;font-size:clamp(10px,2.6vw,16px);font-weight:normal}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;min-height:0;height:50vh}
-.metric{background:#22252a;border-radius:9px;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2px 3px}
-.label{color:#aeb3ba;font-weight:bold;font-size:clamp(10px,2.6vw,16px);line-height:1.05}
+.metric{background:#f1f1f1;border-radius:9px;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2px 3px}
+.label{color:#555555;font-weight:bold;font-size:clamp(10px,2.6vw,16px);line-height:1.05}
 .value{font-size:clamp(16px,5vw,29px);font-weight:750;line-height:1.1;white-space:nowrap;margin-top:2px}
 .unit{font-size:.8em} #year{letter-spacing:-.4px}
-.section{font-size:11px;color:#aaa;font-weight:bold}
+.section{font-size:11px;color:#666666;font-weight:bold}
 .blocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;min-height:0}
 .block{display:flex;flex-direction:column;min-height:0;text-align:center}
-.track{position:relative;flex:1;min-height:0;background:#30343a;border-radius:5px}
+.track{position:relative;flex:1;min-height:0;background:#e9e9e9;border-radius:5px}
 .bar{position:absolute;bottom:0;width:100%;border-radius:5px}
-.limit{position:absolute;width:100%;border-top:2px dashed #facc15;z-index:2}
-.limit span{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:#facc15;font-size:clamp(9px,2.4vw,14px);font-weight:bold;white-space:nowrap;text-shadow:0 1px 3px #000}
-.power{position:absolute;bottom:4px;left:0;width:100%;font-size:clamp(11px,3vw,19px);font-weight:bold;z-index:3;text-shadow:0 1px 3px #000}
+.limit{position:absolute;width:100%;border-top:2px dashed #b88a00;z-index:2}
+.limit span{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:#b88a00;font-size:clamp(9px,2.4vw,14px);font-weight:bold;white-space:nowrap;text-shadow:none}
+.power{position:absolute;bottom:4px;left:0;width:100%;font-size:clamp(11px,3vw,19px);font-weight:bold;z-index:3;text-shadow:none}
 .blockname{margin-top:2px;font-size:clamp(10px,2.7vw,16px);font-weight:bold;line-height:1.15}
-#status{font-size:10px;color:#aaa;text-align:center} #status:empty{display:none}
-#login{padding:20px;text-align:center} input,button{padding:10px;border:0;border-radius:6px;font-size:14px} input{background:#30343a;color:white;width:100%;margin-bottom:8px} button{background:#facc15;color:#111;font-weight:bold;cursor:pointer}
+#status{font-size:10px;color:#666666;text-align:center} #status:empty{display:none}
+#login{padding:20px;text-align:center} input,button{padding:10px;border:0;border-radius:6px;font-size:14px} input{background:#e9e9e9;color:#111111;width:100%;margin-bottom:8px} button{background:#b88a00;color:#111;font-weight:bold;cursor:pointer}
 </style>
 </head>
 
@@ -37,11 +37,11 @@ header{display:flex;justify-content:space-between;align-items:center;min-width:0
 
 <div id="login">
 
- <h3 style="color:#facc15;margin-bottom:3px;">
+ <h3 style="color:#b88a00;margin-bottom:3px;">
   ⚡ HIŠA VRABL
  </h3>
 
- <div style="font-size:12px;color:#aeb3ba;margin-bottom:15px;">
+ <div style="font-size:12px;color:#555555;margin-bottom:15px;">
   Poraba elektrike
  </div>
 
@@ -61,7 +61,7 @@ header{display:flex;justify-content:space-between;align-items:center;min-width:0
  <header>
 
   <div class="logo">
-   <span style="color:#facc15">⚡ HIŠA VRABL</span>
+   <span style="color:#b88a00">⚡ HIŠA VRABL</span>
    <div class="subtitle">Poraba elektrike</div>
   </div>
 
@@ -130,7 +130,7 @@ function metric(id,value,unit,saldo=false){
 
  if(!validNumber(value)){
   el.textContent="—";
-  el.style.color="#aaa";
+  el.style.color="#666666";
   return;
  }
 
@@ -149,8 +149,8 @@ function metric(id,value,unit,saldo=false){
  el.append(main,unitElement);
 
  el.style.color=saldo?
-  (v<0?"#ef4444":v>0?"#22c55e":"#fff"):
-  "#fff";
+  (v<0?"#dc003b":v>0?"#16843b":"#111111"):
+  "#111111";
 }
 
 function fitMetrics(){
@@ -174,7 +174,7 @@ function render(d){
  }
 
  $("date").textContent=
-  d.date.split("-").reverse().join(".")+" · V22";
+  d.date.split("-").reverse().join(".")+" · V23";
 
  metric("daily",d.daily_kwh,"kWh");
  metric("peak",d.peak_kw,"kW");
@@ -184,8 +184,8 @@ function render(d){
  if(validNumber(d.year_balance)){
   const sign=v>0?"+":"";
   year.replaceChildren(document.createTextNode(sign+number(v,0)+" kWh "+sign+number(v*0.158,2)+" €"));
-  year.style.setProperty("color",v<0?"#ef4444":v>0?"#22c55e":"#ffffff","important");
- }else{year.textContent="—";year.style.setProperty("color","#aaa","important");}
+  year.style.setProperty("color",v<0?"#dc003b":v>0?"#16843b":"#111111","important");
+ }else{year.textContent="—";year.style.setProperty("color","#666666","important");}
  fitMetrics();
 
  $("blocks").replaceChildren();
@@ -207,7 +207,7 @@ function render(d){
 
   const color=!active || !hasLimit?
    "#555":
-   over?"#ef4444":"#22c55e";
+   over?"#f21b45":"#26cf49";
 
 
 
@@ -249,7 +249,7 @@ function render(d){
   power.textContent=active?
    number(b.peak_kw,2):"—";
 
-  power.style.color="#fff";
+  power.style.color="#111111";
   track.append(bar,limit,power);
 
   const name=document.createElement("div");
