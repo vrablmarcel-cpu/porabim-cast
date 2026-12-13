@@ -228,7 +228,8 @@ button{
 #year{letter-spacing:-.4px}
 .section{font-size:13px;font-weight:bold;margin:8px 0 4px}
 .blocks{gap:7px}
-.power{position:static;font-size:clamp(14px,4vw,24px);line-height:1.2}
+.power{position:absolute;bottom:4px;left:0;font-size:clamp(11px,3vw,19px);line-height:1.2;color:#fff;text-shadow:0 1px 3px #000}
+.limit span{font-size:clamp(9px,2.4vw,14px);font-weight:bold;text-shadow:0 1px 3px #000}
 .track{height:clamp(65px,24vw,145px)}
 .blockname{font-size:clamp(10px,2.7vw,16px)}
 .limitlabel{display:block;color:#facc15;font-size:clamp(10px,2.7vw,15px);white-space:nowrap}
@@ -421,7 +422,7 @@ function render(d){
 
 
 
-  const scale=Math.max(1, (Number(b.limit_kw)||0)*1.35, (Number(b.peak_kw)||0)*1.08);
+  const scale=Math.max(20,...d.blocks.map(x=>Math.max(Number(x.limit_kw)||0,Number(x.peak_kw)||0)))*1.12;
   const el=document.createElement("div");
   el.className="block";
 
@@ -451,7 +452,7 @@ function render(d){
   limitText.textContent=hasLimit?
    number(b.limit_kw,1)+" kW":"—";
 
-  limitText.className="limitlabel";
+  limit.appendChild(limitText);
 
   const power=document.createElement("div");
   power.className="power";
@@ -459,12 +460,12 @@ function render(d){
   power.textContent=active?
    number(b.peak_kw,2):"—";
 
-  power.style.color=over?"#ef4444":"#fff";
-  track.append(bar,limit);
+  power.style.color="#fff";
+  track.append(bar,limit,power);
 
   const name=document.createElement("div");
   name.className="blockname";
-  name.textContent="BLOK "+(i+1);
+  name.textContent="B"+(i+1);
 
   const energy=document.createElement("div");
   energy.className="energy";
@@ -474,7 +475,7 @@ function render(d){
    number(b.energy_kwh,2)+" kWh":
    "— kWh";
 
-  el.append(power,track,name,limitText,energy);
+  el.append(track,name,energy);
 
   $("blocks").appendChild(el);
 
