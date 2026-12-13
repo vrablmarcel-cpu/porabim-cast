@@ -467,15 +467,7 @@ function render(d){
   name.className="blockname";
   name.textContent="B"+(i+1);
 
-  const energy=document.createElement("div");
-  energy.className="energy";
-
-  energy.textContent=
-   active && validNumber(b.energy_kwh)?
-   number(b.energy_kwh,2)+" kWh":
-   "— kWh";
-
-  el.append(track,name,energy);
+  el.append(track,name);
 
   $("blocks").appendChild(el);
 
