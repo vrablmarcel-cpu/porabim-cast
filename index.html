@@ -1,49 +1,52 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HIŠA VRABL – Poraba elektrike V23</title>
-
+<meta name="referrer" content="no-referrer">
+<title>Poraba elektrike</title>
 <style>
-*{box-sizing:border-box}
-html,body{overflow:hidden;margin:0;width:100%;height:100%;background:#ffffff;color:#111111;font-family:Arial,sans-serif;color-scheme:light}
-[hidden]{display:none!important}
-#widget{width:100%;height:100vh;padding:4px;display:grid;grid-template-rows:auto 50vh auto minmax(0,1fr) auto;gap:3px;overflow:hidden}
-header{display:flex;justify-content:space-between;align-items:center;min-width:0}
-.logo{color:#b88a00;font-weight:bold;font-size:clamp(17px,4vw,25px);line-height:1.05}
-.subtitle,#date{color:#555555;font-size:clamp(10px,2.6vw,16px);font-weight:normal}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;min-height:0;height:50vh}
-.metric{background:#f1f1f1;border-radius:9px;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2px 3px}
-.label{color:#555555;font-weight:bold;font-size:clamp(10px,2.6vw,16px);line-height:1.05}
-.value{font-size:clamp(16px,5vw,29px);font-weight:750;line-height:1.1;white-space:nowrap;margin-top:2px}
-.unit{font-size:.8em} #year{letter-spacing:-.4px}
-.section{font-size:11px;color:#666666;font-weight:bold}
-.blocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;min-height:0}
-.block{display:flex;flex-direction:column;min-height:0;text-align:center}
-.track{position:relative;flex:1;min-height:0;background:#e9e9e9;border-radius:5px}
-.bar{position:absolute;bottom:0;width:100%;border-radius:5px}
-.limit{position:absolute;width:100%;border-top:2px dashed #b88a00;z-index:2}
-.limit span{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:#b88a00;font-size:clamp(9px,2.4vw,14px);font-weight:bold;white-space:nowrap;text-shadow:none}
-.power{position:absolute;bottom:4px;left:0;width:100%;font-size:clamp(11px,3vw,19px);font-weight:bold;z-index:3;text-shadow:none}
-.blockname{margin-top:2px;font-size:clamp(10px,2.7vw,16px);font-weight:bold;line-height:1.15}
-#status{font-size:10px;color:#666666;text-align:center} #status:empty{display:none}
-#login{padding:20px;text-align:center} input,button{padding:10px;border:0;border-radius:6px;font-size:14px} input{background:#e9e9e9;color:#111111;width:100%;margin-bottom:8px} button{background:#b88a00;color:#111;font-weight:bold;cursor:pointer}
+* { box-sizing: border-box }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden }
+body { background: white; color: #162537; font: 16px Arial, sans-serif }
+[hidden] { display: none !important }
+#frame { position: absolute; top: 0; left: 50%; width: 600px; transform-origin: top center }
+.tile { width: 600px; height: 460px; position: relative; padding: 16px 18px 19px }
+.tile-heading { display: flex; align-items: center; gap: 12px; height: 46px; margin-bottom: 18px }
+.tile-heading svg { display: block; width: 46px; height: 46px; padding: 7px; border-radius: 12px; flex-shrink: 0 }
+.tile-heading h1 { margin: 0; font-size: 24px; line-height: 1.15 }
+.section-heading { position: absolute; top: 266px; left: 18px; right: 18px; height: 26px; display: flex; align-items: baseline; gap: 12px; margin: 0; font-size: 19px; line-height: 26px }
+.section-heading small { font-size: 15px; color: #506174; font-weight: normal }
+button, input { font: inherit }
+button { cursor: pointer; touch-action: manipulation }
+button:disabled { cursor: default }
+button:focus-visible, input:focus-visible { outline: 3px solid #2183ba; outline-offset: 2px }
+.tile-heading svg { background: #fff4d8; color: #a46904 }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px }
+.metric { background: #f2f5f8; height: 84px; border-radius: 12px; display: grid; justify-items: center; align-content: center; gap: 7px; min-width: 0 }
+.label { color: #506174; font-weight: bold; font-size: 13px }
+.value { font-size: 27px; font-weight: bold; line-height: 1.1; white-space: nowrap }
+.legend { margin-left: auto; color: #a46904; font-size: 14px; white-space: nowrap }
+.blocks { position: absolute; top: 302px; left: 18px; right: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px }
+.block { text-align: center }
+.track { position: relative; height: 111px; background: #f2f5f8; border-radius: 9px }
+.bar { position: absolute; bottom: 0; width: 100%; border-radius: 5px }
+.limit { position: absolute; width: 100%; border-top: 2px dashed #ba841a; color: #a46904 }
+.limit span { display: block; position: absolute; width: 100%; bottom: 4px; font-size: 14px; font-weight: bold }
+.power { position: absolute; bottom: 3px; width: 100%; font-size: 18px; font-weight: bold }
+.blockname { margin-top: 10px; font-size: 16px; font-weight: bold }
+#status { position: absolute; left: 18px; bottom: 1px; color: #a6222a; font-size: 12px }
+#login { margin: 18px; padding: 16px; background: #f2f5f8; border-radius: 12px }
+#login input, #login button { padding: 8px 12px; border: 1px solid #c7d3de; border-radius: 8px }
 </style>
 </head>
-
 <body>
+<div id="frame">
+
 
 <div id="login">
 
- <h3 style="color:#b88a00;margin-bottom:3px;">
-  ⚡ HIŠA VRABL
- </h3>
-
- <div style="font-size:12px;color:#555555;margin-bottom:15px;">
-  Poraba elektrike
- </div>
+ <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><h1>Poraba elektrike</h1></header>
 
  <input
  id="password"
@@ -56,18 +59,9 @@ header{display:flex;justify-content:space-between;align-items:center;min-width:0
 
 </div>
 
-<div id="widget" hidden>
+<main class="tile" id="widget" hidden>
 
- <header>
-
-  <div class="logo">
-   <span style="color:#b88a00">⚡ HIŠA VRABL</span>
-   <div class="subtitle">Poraba elektrike</div>
-  </div>
-
-  <div id="date">—</div>
-
- </header>
+ <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><h1>Poraba elektrike</h1></header>
 
  <div class="metrics">
 
@@ -77,7 +71,7 @@ header{display:flex;justify-content:space-between;align-items:center;min-width:0
   </div>
 
   <div class="metric">
-   <div class="label">MAX. ODJEM</div>
+   <div class="label">NAJVEČJI ODJEM</div>
    <div class="value" id="peak">—</div>
   </div>
 
@@ -93,7 +87,7 @@ header{display:flex;justify-content:space-between;align-items:center;min-width:0
 
  </div>
 
- <div class="section">ČASOVNI BLOKI</div>
+ <h2 class="section-heading">ČASOVNI BLOKI <small>kW</small><span class="legend">– – Dogovorjena moč</span></h2>
 
  <div class="blocks" id="blocks"></div>
 
@@ -101,9 +95,18 @@ header{display:flex;justify-content:space-between;align-items:center;min-width:0
 
 
 
+</main>
 </div>
-
 <script>
+
+const frame = document.getElementById('frame');
+function resizeWidget() {
+    const scale = Math.min(innerWidth / 600, innerHeight / 460);
+    frame.style.transform = 'translateX(-50%) scale(' + scale + ')';
+}
+window.addEventListener('resize', resizeWidget);
+resizeWidget();
+
 
 const $ = id => document.getElementById(id);
 
@@ -173,8 +176,7 @@ function render(d){
   throw new Error("Neveljavni podatki.");
  }
 
- $("date").textContent=
-  d.date.split("-").reverse().join(".")+" · V23";
+
 
  metric("daily",d.daily_kwh,"kWh");
  metric("peak",d.peak_kw,"kW");
@@ -183,7 +185,7 @@ function render(d){
  const v=Number(d.year_balance);
  if(validNumber(d.year_balance)){
   const sign=v>0?"+":"";
-  year.replaceChildren(document.createTextNode(sign+number(v,0)+" kWh "+sign+number(v*0.158,2)+" €"));
+  year.replaceChildren(document.createTextNode(sign+number(v,0)+" kWh / "+sign+number(v*0.158,2)+" €"));
   year.style.setProperty("color",v<0?"#dc003b":v>0?"#16843b":"#111111","important");
  }else{year.textContent="—";year.style.setProperty("color","#666666","important");}
  fitMetrics();
@@ -207,7 +209,7 @@ function render(d){
 
   const color=!active || !hasLimit?
    "#555":
-   over?"#f21b45":"#26cf49";
+   over?"#f21b45":"#7ad8b3";
 
 
 
@@ -239,7 +241,7 @@ function render(d){
   const limitText=document.createElement("span");
 
   limitText.textContent=hasLimit?
-   number(b.limit_kw,1)+" kW":"—";
+   number(b.limit_kw,1):"—";
 
   limit.appendChild(limitText);
 
@@ -429,7 +431,7 @@ setInterval(()=>{
 
 },REFRESH_INTERVAL);
 
-</script>
 
+</script>
 </body>
 </html>
