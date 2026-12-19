@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Poraba elektrike</title>
+<style>
+* { box-sizing: border-box }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden }
+body { background: white; color: #162537; font: 16px Arial, sans-serif }
+[hidden] { display: none !important }
+#frame { position: absolute; top: 0; left: 50%; width: 600px; transform-origin: top center }
+.tile { width: 600px; height: 460px; position: relative; padding: 16px 18px 19px }
+.tile-heading { display: flex; align-items: center; gap: 12px; height: 46px; margin-bottom: 18px }
+.tile-heading svg { display: block; width: 46px; height: 46px; padding: 7px; border-radius: 12px; flex-shrink: 0 }
+.tile-heading h1 { margin: 0; font-size: 24px; line-height: 1.15 }
+.title-line { display: flex; align-items: baseline; gap: 12px; white-space: nowrap }
+.title-date { font-size: 18px; color: #506174; font-weight: normal; margin-left: 3px }
+.section-heading { position: absolute; top: 266px; left: 18px; right: 18px; height: 26px; display: flex; align-items: baseline; gap: 12px; margin: 0; font-size: 19px; line-height: 26px }
+.section-heading small { font-size: 15px; color: #506174; font-weight: normal }
+button, input { font: inherit }
+button { cursor: pointer; touch-action: manipulation }
+button:disabled { cursor: default }
+button:focus-visible, input:focus-visible { outline: 3px solid #2183ba; outline-offset: 2px }
+.tile-heading svg { background: #fff4d8; color: #a46904 }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px }
+.metric { background: #f2f5f8; height: 84px; border-radius: 12px; display: grid; justify-items: center; align-content: center; gap: 7px; min-width: 0 }
+.label { color: #506174; font-weight: bold; font-size: 15.6px }
+.value { font-size: 27px; font-weight: bold; line-height: 1.1; white-space: nowrap }
+.legend { margin-left: auto; color: #a46904; font-size: 14px; white-space: nowrap }
+.blocks { position: absolute; top: 302px; left: 18px; right: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px }
+.block { text-align: center }
+.track { position: relative; height: 111px; background: #f2f5f8; border-radius: 9px }
+.bar { position: absolute; bottom: 0; width: 100%; border-radius: 5px }
+.limit { position: absolute; width: 100%; border-top: 2px dashed #ba841a; color: #a46904 }
+.limit span { display: block; position: absolute; width: 100%; bottom: 4px; font-size: 14px; font-weight: bold }
+.power { position: absolute; bottom: 3px; width: 100%; font-size: 18px; font-weight: bold }
+.blockname { margin-top: 10px; font-size: 16px; font-weight: bold }
+#status { position: absolute; left: 18px; bottom: 1px; color: #a6222a; font-size: 12px }
+#login { margin: 18px; padding: 16px; background: #f2f5f8; border-radius: 12px }
+#login input, #login button { padding: 8px 12px; border: 1px solid #c7d3de; border-radius: 8px }
+</style>
+</head>
+<body>
+<div id="frame">
+
+
+<div id="login">
+
+ <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><h1>Poraba elektrike</h1></header>
+
+ <input
+ id="password"
+ type="password"
+ placeholder="Vnesi CAST geslo">
+
+ <button onclick="unlock()">ODKLENI</button>
+
+ <p id="loginStatus" style="font-size:12px"></p>
+
+</div>
+
+<main class="tile" id="widget" hidden>
+
+ <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><div class="title-line"><h1>Poraba elektrike</h1><time class="title-date" id="readingDate"></time></div></header>
+
+ <div class="metrics">
+
+  <div class="metric">
+   <div class="label">DNEVNA PORABA</div>
+   <div class="value" id="daily">—</div>
+  </div>
+
+  <div class="metric">
+   <div class="label">NAJVEČJI ODJEM</div>
+   <div class="value" id="peak">—</div>
+  </div>
+
+  <div class="metric">
+   <div class="label">MESEČNI SALDO</div>
+   <div class="value" id="month">—</div>
+  </div>
+
+  <div class="metric">
+   <div class="label">LETNI SALDO</div>
+   <div class="value" id="year">—</div>
+  </div>
+
+ </div>
+
+ <h2 class="section-heading">ČASOVNI BLOKI <small>kW</small><span class="legend">– – Dogovorjena moč</span></h2>
+
+ <div class="blocks" id="blocks"></div>
+
+ <div id="status"></div>
+
+
+
+</main>
+</div>
+<script>
+
+const frame = document.getElementById('frame');
+function resizeWidget() {
+    const scale = Math.min(innerWidth / 600, innerHeight / 460);
+    frame.style.transform = 'translateX(-50%) scale(' + scale + ')';
+}
+window.addEventListener('resize', resizeWidget);
+resizeWidget();
+
+
+const $ = id => document.getElementById(id);
+
+let activePassword = "";
+let refreshing = false;
+
+const REFRESH_INTERVAL = 5 * 60 * 1000;
+
+const validNumber = v =>
+ v !== null &&
+ v !== undefined &&
+ v !== "" &&
+ Number.isFinite(Number(v));
+
+const number = (v, digits=2) =>
+ Number(v).toLocaleString("sl-SI",{
+  minimumFractionDigits:digits,
+  maximumFractionDigits:digits
+ });
+
+function metric(id,value,unit,saldo=false){
+
+ const el=$(id);
+
+ if(!validNumber(value)){
+  el.textContent="—";
+  el.style.color="#666666";
+  return;
+ }
+
+ const v=Number(value);
+
+ el.replaceChildren();
+
+ const main=document.createTextNode(
+  (saldo && v>0?"+":"")+number(v)+" "
+ );
+
+ const unitElement=document.createElement("span");
+ unitElement.className="unit";
+ unitElement.textContent=unit;
+
+ el.append(main,unitElement);
+
+ el.style.color=saldo?
+  (v<0?"#dc003b":v>0?"#16843b":"#111111"):
+  "#111111";
+}
+
+function fitMetrics(){
+ const values=[...document.querySelectorAll('.value')];
+ if(!values.length || !values[0].parentElement.clientWidth)return;
+ values.forEach(el=>el.style.fontSize='');
+ let size=parseFloat(getComputedStyle(values[0]).fontSize);
+ values.forEach(el=>{el.style.width='max-content';el.style.maxWidth='none';});
+ for(const el of values){
+  const available=el.parentElement.clientWidth-10;
+  if(el.scrollWidth>available)size=Math.min(size,parseFloat(getComputedStyle(el).fontSize)*available/el.scrollWidth);
+ }
+ values.forEach(el=>el.style.fontSize=Math.max(8,Math.floor(size))+'px');
+}
+window.addEventListener('resize',fitMetrics);
+function render(d){
+
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date || "") || !Array.isArray(d.blocks) ||
+ d.blocks.length!==5){
+  throw new Error("Neveljavni podatki.");
+ }
+
+
+
+ const [yearPart, monthPart, dayPart] = d.date.split("-");
+ $("readingDate").dateTime = d.date;
+ $("readingDate").textContent = dayPart+"."+monthPart+"."+yearPart;
+
+ metric("daily",d.daily_kwh,"kWh");
+ metric("peak",d.peak_kw,"kW");
+ metric("month",d.month_balance,"kWh",true);
+ const year=$("year");
+ const v=Number(d.year_balance);
+ if(validNumber(d.year_balance)){
+  const sign=v>0?"+":"";
+  year.replaceChildren(document.createTextNode(sign+number(v,0)+" kWh / "+sign+number(v*0.158,2)+" €"));
+  year.style.setProperty("color",v<0?"#dc003b":v>0?"#16843b":"#111111","important");
+ }else{year.textContent="—";year.style.setProperty("color","#666666","important");}
+ fitMetrics();
+
+ $("blocks").replaceChildren();
+
+
+
+ d.blocks.forEach((b,i)=>{
+
+  const active=
+   b.active===true &&
+   validNumber(b.peak_kw);
+
+  const hasLimit=validNumber(b.limit_kw);
+
+  const over=
+   active &&
+   hasLimit &&
+   Number(b.peak_kw)>Number(b.limit_kw);
+
+  const color=!active || !hasLimit?
+   "#555":
+   over?"#f21b45":"#7ad8b3";
+
+
+
+  const scale=Math.max(20,...d.blocks.map(x=>Math.max(Number(x.limit_kw)||0,Number(x.peak_kw)||0)))*1.12;
+  const el=document.createElement("div");
+  el.className="block";
+
+  const track=document.createElement("div");
+  track.className="track";
+
+  const bar=document.createElement("div");
+  bar.className="bar";
+  bar.style.background=color;
+
+  bar.style.height=active?
+   Math.min(
+    100,
+    Math.max(0,Number(b.peak_kw))/scale*100
+   )+"%":
+   "0%";
+
+  const limit=document.createElement("div");
+  limit.className="limit";
+  limit.hidden=!hasLimit;
+
+  limit.style.bottom=
+   (Number(b.limit_kw)||0)/scale*100+"%";
+
+  const limitText=document.createElement("span");
+
+  limitText.textContent=hasLimit?
+   number(b.limit_kw,1):"—";
+
+  limit.appendChild(limitText);
+
+  const power=document.createElement("div");
+  power.className="power";
+
+  power.textContent=active?
+   number(b.peak_kw,2):"—";
+
+  power.style.color="#111111";
+  track.append(bar,limit,power);
+
+  const name=document.createElement("div");
+  name.className="blockname";
+  name.textContent="B"+(i+1);
+
+  el.append(track,name);
+
+  $("blocks").appendChild(el);
+
+ });
+
+ $("status").textContent="";
+
+}
+
+function decode64(s){
+ return Uint8Array.from(
+  atob(s),
+  c=>c.charCodeAt(0)
+ );
+}
+
+async function decrypt(payload,password){
+
+ const material=await crypto.subtle.importKey(
+  "raw",
+  new TextEncoder().encode(password),
+  "PBKDF2",
+  false,
+  ["deriveKey"]
+ );
+
+ const key=await crypto.subtle.deriveKey({
+
+  name:"PBKDF2",
+  salt:decode64(payload.salt),
+  iterations:600000,
+  hash:"SHA-256"
+
+ },material,{
+
+  name:"AES-GCM",
+  length:256
+
+ },false,["decrypt"]);
+
+ const plain=await crypto.subtle.decrypt({
+
+  name:"AES-GCM",
+  iv:decode64(payload.iv)
+
+ },key,decode64(payload.ciphertext));
+
+ return JSON.parse(
+  new TextDecoder().decode(plain)
+ );
+
+}
+
+async function refresh(){
+
+ if(!activePassword || refreshing)return;
+
+ refreshing=true;
+
+ const password=activePassword;
+
+ try{
+
+  const response=await fetch(
+   "./data.enc.json?t="+Date.now(),
+   {cache:"no-store"}
+  );
+
+  if(!response.ok){
+   throw new Error("Podatki niso dosegljivi.");
+  }
+
+  const payload=await response.json();
+
+  const data=await decrypt(
+   payload,
+   password
+  );
+
+  if(activePassword===password){
+   render(data);
+  }
+
+ }finally{
+  refreshing=false;
+ }
+
+}
+
+async function unlock(saved){
+
+ if(refreshing)return;
+
+ activePassword=saved||$("password").value;
+
+ if(!activePassword){
+  $("loginStatus").textContent="Vnesi geslo.";
+  return;
+ }
+
+ $("loginStatus").textContent="Odklepanje ...";
+
+ try{
+
+  await refresh();
+
+  try{
+   localStorage.setItem(
+    "castPassword",
+    activePassword
+   );
+  }catch(e){}
+
+  $("password").value="";
+  $("login").hidden=true;
+  $("widget").hidden=false;
+  fitMetrics();
+
+ }catch(e){
+
+  activePassword="";
+
+  $("loginStatus").textContent=
+   "Napačno geslo ali podatki še niso objavljeni.";
+
+ }
+
+}
+
+function lock(){
+
+ activePassword="";
+
+ try{
+  localStorage.removeItem("castPassword");
+ }catch(e){}
+
+ $("widget").hidden=true;
+ $("login").hidden=false;
+ $("loginStatus").textContent="";
+
+}
+
+$("password").addEventListener("keydown",e=>{
+ if(e.key==="Enter")unlock();
+});
+
+try{
+
+ const saved=localStorage.getItem("castPassword");
+
+ if(saved)unlock(saved);
+
+}catch(e){}
+
+// Samodejno osveževanje vsakih 5 minut
+
+setInterval(()=>{
+
+ if(activePassword){
+
+  refresh().catch(()=>{
+
+   $("status").textContent=
+    "Osvežitev ni uspela – prikaz zadnjih podatkov.";
+
+  });
+
+ }
+
+},REFRESH_INTERVAL);
+
+
+</script>
+</body>
+</html>
