@@ -11,32 +11,32 @@ html, body { width: 100%; height: 100%; margin: 0; overflow: hidden }
 body { background: white; color: #162537; font: 16px Arial, sans-serif }
 [hidden] { display: none !important }
 #frame { position: absolute; top: 0; left: 50%; width: 600px; transform-origin: top center }
-.tile { width: 600px; height: 460px; position: relative; padding: 16px 18px 19px }
-.tile-heading { display: flex; align-items: center; gap: 12px; height: 46px; margin-bottom: 18px }
+.tile { width: 600px; height: 460px; position: relative; padding: 16px 18px 19px; display: flex; flex-direction: column }
+.tile-heading { display: flex; align-items: center; gap: 12px; height: 46px; margin-bottom: 18px; flex-shrink: 0 }
 .tile-heading svg { display: block; width: 46px; height: 46px; padding: 7px; border-radius: 12px; flex-shrink: 0 }
 .tile-heading h1 { margin: 0; font-size: 24px; line-height: 1.15 }
 .title-line { display: flex; align-items: baseline; gap: 12px; white-space: nowrap }
 .title-date { font-size: 18px; color: #506174; font-weight: normal; margin-left: 3px }
-.section-heading { position: absolute; top: 266px; left: 18px; right: 18px; height: 26px; display: flex; align-items: baseline; gap: 12px; margin: 0; font-size: 19px; line-height: 26px }
+.section-heading { display: flex; align-items: baseline; gap: 12px; margin: 12px 0 8px; font-size: 20px; line-height: 26px; flex-shrink: 0 }
 .section-heading small { font-size: 15px; color: #506174; font-weight: normal }
 button, input { font: inherit }
 button { cursor: pointer; touch-action: manipulation }
 button:disabled { cursor: default }
 button:focus-visible, input:focus-visible { outline: 3px solid #2183ba; outline-offset: 2px }
 .tile-heading svg { background: #fff4d8; color: #a46904 }
-.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px }
-.metric { background: #f2f5f8; height: 84px; border-radius: 12px; display: grid; justify-items: center; align-content: center; gap: 7px; min-width: 0 }
-.label { color: #506174; font-weight: bold; font-size: 15.6px }
-.value { font-size: 27px; font-weight: bold; line-height: 1.1; white-space: nowrap }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px 12px; flex: 1.35; min-height: 178px }
+.metric { background: #f2f5f8; border-radius: 12px; display: grid; justify-items: center; align-content: center; gap: 6px; min-width: 0; min-height: 0; padding: 4px }
+.label { color: #506174; font-weight: bold; font-size: 17px }
+.value { font-size: 34px; font-weight: bold; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums }
 .legend { margin-left: auto; color: #a46904; font-size: 14px; white-space: nowrap }
-.blocks { position: absolute; top: 302px; left: 18px; right: 18px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px }
-.block { text-align: center }
-.track { position: relative; height: 111px; background: #f2f5f8; border-radius: 9px }
+.blocks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; flex: 1; min-height: 96px }
+.block { text-align: center; display:flex; flex-direction:column; min-height:0 }
+.track { position: relative; flex:1; min-height: 60px; background: #f2f5f8; border-radius: 9px }
 .bar { position: absolute; bottom: 0; width: 100%; border-radius: 5px }
 .limit { position: absolute; width: 100%; border-top: 2px dashed #ba841a; color: #a46904 }
-.limit span { display: block; position: absolute; width: 100%; bottom: 4px; font-size: 14px; font-weight: bold }
-.power { position: absolute; bottom: 3px; width: 100%; font-size: 18px; font-weight: bold }
-.blockname { margin-top: 10px; font-size: 16px; font-weight: bold }
+.limit span { display: block; position: absolute; width: 100%; bottom: 4px; font-size: 16px; font-weight: bold }
+.power { position: absolute; bottom: 3px; width: 100%; font-size: 21px; font-weight: bold }
+.blockname { margin-top: 8px; font-size: 19px; font-weight: bold }
 #status { position: absolute; left: 18px; bottom: 1px; color: #a6222a; font-size: 12px }
 #login { margin: 18px; padding: 16px; background: #f2f5f8; border-radius: 12px }
 #login input, #login button { padding: 8px 12px; border: 1px solid #c7d3de; border-radius: 8px }
@@ -104,6 +104,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid #2183ba; outline-
 const frame = document.getElementById('frame');
 function resizeWidget() {
     const scale = Math.min(innerWidth / 600, innerHeight / 460);
+    if (!Number.isFinite(scale) || scale <= 0) return;
+    document.getElementById('widget').style.height = Math.max(460, innerHeight / scale) + 'px';
     frame.style.transform = 'translateX(-50%) scale(' + scale + ')';
 }
 window.addEventListener('resize', resizeWidget);
@@ -162,13 +164,14 @@ function fitMetrics(){
  const values=[...document.querySelectorAll('.value')];
  if(!values.length || !values[0].parentElement.clientWidth)return;
  values.forEach(el=>el.style.fontSize='');
- let size=parseFloat(getComputedStyle(values[0]).fontSize);
- values.forEach(el=>{el.style.width='max-content';el.style.maxWidth='none';});
- for(const el of values){
+ values.forEach(el=>{
+  el.style.width='max-content';
+  el.style.maxWidth='none';
   const available=el.parentElement.clientWidth-10;
-  if(el.scrollWidth>available)size=Math.min(size,parseFloat(getComputedStyle(el).fontSize)*available/el.scrollWidth);
- }
- values.forEach(el=>el.style.fontSize=Math.max(8,Math.floor(size))+'px');
+  const preferred=parseFloat(getComputedStyle(el).fontSize);
+  const fitted=el.scrollWidth>available?preferred*available/el.scrollWidth:preferred;
+  el.style.fontSize=Math.max(8,Math.floor(fitted))+'px';
+ });
 }
 window.addEventListener('resize',fitMetrics);
 function render(d){
