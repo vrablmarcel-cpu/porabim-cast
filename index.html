@@ -442,5 +442,21 @@ setInterval(()=>{
 
 
 </script>
+
+<script>
+// Zoom requests are restricted to the existing Hiša Vrabl dashboard.
+(()=>{
+  if(window.parent===window)return;
+  const dashboard="https://hisa-vrabl-panel-74k.antiquetang128.chatgpt.site";
+  const send=type=>window.parent.postMessage({type},dashboard);
+  for(const icon of document.querySelectorAll(".tile-heading > svg")){
+    icon.style.cursor='zoom-in';icon.setAttribute('role','button');icon.setAttribute('tabindex','0');
+    icon.setAttribute('aria-label',"Povečaj ploščico Poraba elektrike");
+    icon.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();send('hisa-vrabl:tile-expand')});
+    icon.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('hisa-vrabl:tile-expand')}});
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')send('hisa-vrabl:tile-close')});
+})();
+</script>
 </body>
 </html>
