@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Poraba elektrike</title>
+<title>Poraba elektrike iz omrežja</title>
 <style>
 * { box-sizing: border-box }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden }
@@ -48,7 +48,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #2183ba; outline-
 
 <div id="login">
 
- <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><h1>Poraba elektrike</h1></header>
+ <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><h1>Poraba elektrike iz omrežja</h1></header>
 
  <input
  id="password"
@@ -63,7 +63,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #2183ba; outline-
 
 <main class="tile" id="widget" hidden>
 
- <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><div class="title-line"><h1>Poraba elektrike</h1><time class="title-date" id="readingDate"></time></div></header>
+ <header class="tile-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg><div class="title-line"><h1>Poraba elektrike iz omrežja</h1><time class="title-date" id="readingDate"></time></div></header>
 
  <div class="metrics">
 
@@ -451,7 +451,7 @@ setInterval(()=>{
   const send=type=>window.parent.postMessage({type},dashboard);
   for(const icon of document.querySelectorAll(".tile-heading")){
     icon.style.cursor='zoom-in';icon.setAttribute('role','button');icon.setAttribute('tabindex','0');
-    icon.setAttribute('aria-label',"Povečaj ploščico Poraba elektrike");
+    icon.setAttribute('aria-label',"Povečaj ploščico Poraba elektrike iz omrežja");
     icon.addEventListener('click',e=>{const control=e.target.closest('button,a,input,select,textarea,[role="button"],[contenteditable="true"]');if(control&&control!==icon)return;e.preventDefault();e.stopPropagation();send('hisa-vrabl:tile-expand')});
     icon.addEventListener('keydown',e=>{if(e.target===icon&&(e.key==='Enter'||e.key===' ')){e.preventDefault();send('hisa-vrabl:tile-expand')}});
   }
